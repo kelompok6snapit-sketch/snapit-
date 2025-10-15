@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SnapIt! - Ulasan & Review Pengguna</title>
+  <style>
+    :root{
+      --bg: #f5e1c0;
+      --card: #fdf3e1;
+      --accent: #bfa888;
+      --dark: #333;
+      --gold: #FFD700;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Poppins",sans-serif;
+      background:var(--bg);
+      color:var(--dark);
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+    }
+    a{color:inherit}
+
+    /* HEADER */
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:18px 28px;
+      background:var(--bg);
+      border-bottom:1px solid rgba(0,0,0,0.04);
+    }
+    .logo{
+      font-family:"Brush Script MT",cursive;
+      font-size:24px;
+      color:var(--dark);
+      font-weight:700;
+    }
+
+    /* HAMBURGER */
+    .hamburger{
+      width:28px;
+      height:22px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      cursor:pointer;
+      z-index:900;
+    }
+    .hamburger span{
+      display:block;
+      height:3px;
+      background:var(--dark);
+      border-radius:3px;
+    }
+    .hamburger.hidden{ visibility:hidden; pointer-events:none; }
+
+    /* SIDEBAR */
+    .sidebar{
+      position:fixed;
+      top:0;
+      right:-260px;
+      width:260px;
+      height:100%;
+      background:var(--card);
+      box-shadow:-4px 0 14px rgba(0,0,0,0.12);
+      padding:28px 18px;
+      transition:right .32s ease;
+      z-index:1100;
+      overflow:auto;
+    }
+    .sidebar.active{ right:0; }
+    .sidebar h2{
+      margin:0 0 16px;
+      font-family:"Brush Script MT",cursive;
+      font-size:26px;
+      text-align:center;
+      color:var(--dark);
+    }
+    .sidebar a{
+      display:block;
+      text-decoration:none;
+      color:var(--dark);
+      padding:10px 8px;
+      border-radius:6px;
+      margin:6px 0;
+    }
+    .sidebar a:hover{ background:#e8d3b1; }
+
+    /* OVERLAY */
+    .overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.28);
+      opacity:0;
+      visibility:hidden;
+      transition:opacity .24s ease, visibility .24s ease;
+      z-index:1000;
+    }
+    .overlay.active{ opacity:1; visibility:visible; }
+
+    .no-scroll{ overflow:hidden; }
+
+    /* TITLE CARD */
+    .title-card{
+      margin:26px auto 8px;
+      background:var(--card);
+      border-radius:12px;
+      padding:14px 26px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.06);
+      display:inline-block;
+    }
+    .title-card h1{
+      margin:0;
+      font-family:"Brush Script MT",cursive;
+      font-size:40px;
+      color:var(--dark);
+      line-height:1;
+    }
+
+    /* REVIEWS GRID */
+    main{
+      flex:1;
+      padding:26px 28px 40px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+    }
+    .reviews{
+      width:100%;
+      max-width:1100px;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:26px;
+      margin-top:22px;
+      justify-items:center;
+    }
+    @media(max-width:980px){ .reviews{ grid-template-columns:repeat(2,1fr); } }
+    @media(max-width:640px){ .reviews{ grid-template-columns:1fr; padding:0 12px; gap:18px } .title-card h1{font-size:32px} }
+
+    .review-card{
+      width:320px;
+      background:var(--card);
+      border-radius:12px;
+      padding:22px;
+      box-shadow:0 6px 14px rgba(0,0,0,0.08);
+      text-align:center;
+      transition:transform .28s ease, box-shadow .28s ease;
+      opacity:0;
+      transform:translateY(18px);
+      animation:fadeUp .6s ease forwards;
+    }
+    .review-card:hover{
+      transform:translateY(-8px) scale(1.02);
+      box-shadow:0 18px 38px rgba(0,0,0,0.13);
+    }
+    .review-card:nth-child(1){ animation-delay:.18s; }
+    .review-card:nth-child(2){ animation-delay:.34s; }
+    .review-card:nth-child(3){ animation-delay:.50s; }
+
+    .review-card img{
+      width:78px;
+      height:78px;
+      border-radius:50%;
+      object-fit:cover;
+      margin-bottom:12px;
+      border:3px solid var(--accent);
+      background:#fff;
+      padding:2px;
+    }
+    .review-card h3{ margin:8px 0 6px; font-size:18px; }
+    .stars{ color:var(--gold); margin-bottom:10px; font-size:18px; letter-spacing:2px }
+    .review-card p{
+      margin:0;
+      color:rgba(0,0,0,0.7);
+      line-height:1.5;
+      font-size:15px;
+      text-align:left;
+    }
+
+    .small-note{
+      display:inline-block;
+      margin-top:12px;
+      background:rgba(0,0,0,0.03);
+      padding:8px 12px;
+      border-radius:10px;
+      font-size:13px;
+      color:rgba(0,0,0,0.6);
+    }
+
+    .add-btn{
+      margin:30px auto 10px;
+      background:var(--dark);
+      color:#fff;
+      border:none;
+      padding:12px 20px;
+      border-radius:8px;
+      cursor:pointer;
+      transition:transform .12s ease, background .18s ease;
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+    }
+    .add-btn:hover{ transform:translateY(-3px); background:var(--accent); color:var(--dark) }
+
+    footer{
+      text-align:center;
+      padding:18px;
+      font-size:14px;
+      border-top:1px solid rgba(0,0,0,0.03);
+      background:var(--bg);
+    }
+
+    @keyframes fadeUp{ to{ opacity:1; transform:translateY(0) } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">SnapIt!</div>
+    <div class="hamburger" id="hamburger" aria-label="Buka menu" title="Buka menu">
+      <span></span><span></span><span></span>
+    </div>
+  </header>
+
+  <nav class="sidebar" id="sidebar" aria-hidden="true">
+    <h2>Menu</h2>
+    <a href="index.html">Home</a>
+    <a href="login.html">Login / Register</a>
+    <a href="ulasan.html">Ulasan & Review Pengguna</a>
+    <a href="penggunaan.html">Cara Penggunaan Aplikasi</a>
+    <a href="aboutus.html">About Us</a>
+  </nav>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="title-card" role="heading" aria-level="1">
+    <h1>Ulasan & Review Pengguna</h1>
+  </div>
+
+  <main>
+    <section class="reviews" aria-label="Daftar ulasan pengguna">
+      <!-- ULASAN TETAP SAMA -->
+      <article class="review-card">
+        <img src="https://i.pravatar.cc/150?img=32" alt="Foto Andi">
+        <h3>Andi</h3>
+        <div class="stars">★★★★★</div>
+        <p>“Aplikasinya keren banget! Foto jadi lebih gampang disimpan. Layoutnya juga simple dan enak dilihat.”</p>
+        <div class="small-note">Pengguna sejak 2024</div>
+      </article>
+
+      <article class="review-card">
+        <img src="https://i.pravatar.cc/150?img=44" alt="Foto Siti">
+        <h3>Siti</h3>
+        <div class="stars">★★★★★</div>
+        <p>“UI simpel dan warna temanya bikin nyaman dipakai. Fitur kameranya responsif.”</p>
+        <div class="small-note">Verified user</div>
+      </article>
+
+      <article class="review-card">
+        <img src="https://i.pravatar.cc/150?img=12" alt="Foto Budi">
+        <h3>Budi</h3>
+        <div class="stars">★★★★☆</div>
+        <p>“Fitur review ini membantu memberi masukan. Lumayan lengkap untuk kebutuhan dokumentasi.”</p>
+        <div class="small-note">Rating: 4/5</div>
+      </article>
+
+      <article class="review-card">
+        <img src="https://i.pravatar.cc/150?img=5" alt="Foto Dewi">
+        <h3>Dewi</h3>
+        <div class="stars">★★★★★</div>
+        <p>“Suka banget! Tema aplikasinya manis, cocok buat anak muda. Gampang dipakai sehari-hari.”</p>
+        <div class="small-note">Top reviewer</div>
+      </article>
+
+      <article class="review-card">
+        <img src="https://i.pravatar.cc/150?img=16" alt="Foto Rudi">
+        <h3>Rudi</h3>
+        <div class="stars">★★★★☆</div>
+        <p>“Fitur kamera cepat dan jarang lag. Semoga ke depan ada tambahan editing tools.”</p>
+        <div class="small-note">Rating: 4/5</div>
+      </article>
+
+      <article class="review-card">
+        <img src="https://i.pravatar.cc/150?img=47" alt="Foto Maya">
+        <h3>Maya</h3>
+        <div class="stars">★★★★★</div>
+        <p>“Bagus banget buat dokumentasi kuliah dan kerja. Desainnya clean dan elegan.”</p>
+        <div class="small-note">Pengguna aktif</div>
+      </article>
+
+      <article class="review-card">
+        <img src="https://i.pravatar.cc/150?img=20" alt="Foto Joko">
+        <h3>Joko</h3>
+        <div class="stars">★★★★☆</div>
+        <p>“Aplikasinya ringan di HP saya. Cuma agak boros baterai kalau dipakai lama.”</p>
+        <div class="small-note">Feedback konstruktif</div>
+      </article>
+
+      <article class="review-card">
+        <img src="https://i.pravatar.cc/150?img=8" alt="Foto Lina">
+        <h3>Lina</h3>
+        <div class="stars">★★★★★</div>
+        <p>“Suka animasi di homepage dan sidebar-nya. Berasa modern banget. Keep it up!”</p>
+        <div class="small-note">Happy user</div>
+      </article>
+    </section>
+
+    <!-- FORM TAMBAH ULASAN -->
+    <section style="margin-top:40px; text-align:center;">
+      <h2 style="font-family:'Poppins',sans-serif;">Tambahkan Ulasanmu</h2>
+      <form action="simpan_ulasan.php" method="POST" style="background:#fdf3e1; padding:20px; border-radius:12px; max-width:400px; margin:20px auto; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+        <label for="nama" style="display:block; text-align:left; margin-bottom:6px;">Nama:</label>
+        <input type="text" id="nama" name="nama" required style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; margin-bottom:10px;">
+
+        <label for="komentar" style="display:block; text-align:left; margin-bottom:6px;">Komentar:</label>
+        <textarea id="komentar" name="komentar" rows="4" required style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; margin-bottom:10px;"></textarea>
+
+        <label for="rating" style="display:block; text-align:left; margin-bottom:6px;">Rating (1-5):</label>
+        <input type="number" id="rating" name="rating" min="1" max="5" required style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; margin-bottom:15px;">
+
+        <button type="submit" style="background:#333; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer;">Kirim Ulasan</button>
+      </form>
+    </section>
+
+    <button class="add-btn" type="button">
+      ➕ Tambah Ulasan
+    </button>
+  </main>
+
+  <footer>
+    → Made with <span style="color:#ff4b4b">❤️</span> by Kelompok 6
+  </footer>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const hamburger = document.getElementById('hamburger');
+
+    function openSidebar(){
+      sidebar.classList.add('active');
+      overlay.classList.add('active');
+      document.body.classList.add('no-scroll');
+      hamburger.classList.add('hidden');
+      sidebar.setAttribute('aria-hidden','false');
+    }
+    function closeSidebar(){
+      sidebar.classList.remove('active');
+      overlay.classList.remove('active');
+      document.body.classList.remove('no-scroll');
+      hamburger.classList.remove('hidden');
+      sidebar.setAttribute('aria-hidden','true');
+    }
+    function toggleSidebar(){
+      if(sidebar.classList.contains('active')) closeSidebar(); else openSidebar();
+    }
+
+    hamburger.addEventListener('click', toggleSidebar);
+    overlay.addEventListener('click', closeSidebar);
+    sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', closeSidebar));
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSidebar(); });
+  </script>
+</body>
+</html>

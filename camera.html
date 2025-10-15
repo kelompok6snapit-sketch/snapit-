@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SnapIt! - Camera</title>
+  <style>
+    body {
+      margin: 1px;
+      font-family: "Poppins", sans-serif;
+      background: #f5e1c0;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+      text-align: center;
+    }
+
+    /* Header */
+    header {
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    header .logo {
+      font-family: "Brush Script MT", cursive;
+      font-size: 22px;
+    }
+
+    /* Hamburger */
+    .hamburger {
+      cursor: pointer;
+      width: 28px;
+      height: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hamburger span {
+      display: block;
+      height: 3px;
+      background: #333;
+      border-radius: 3px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 260px;
+      height: 100%;
+      background: #fdf3e1;
+      box-shadow: -3px 0 8px rgba(0,0,0,0.2);
+      padding: 30px 20px;
+      transition: right 0.3s ease;
+      z-index: 1000;
+    }
+
+    .sidebar.active { right: 0; }
+    .sidebar h2 {
+      margin: 0 0 30px;
+      font-family: "Brush Script MT", cursive;
+      font-size: 28px;
+      text-align: center;
+      color: #333;
+    }
+
+    .sidebar a {
+      display: block;
+      text-decoration: none;
+      color: #333;
+      font-size: 18px;
+      padding: 12px 10px;
+      border-radius: 6px;
+      transition: background 0.3s;
+    }
+    .sidebar a:hover { background: #e8d3b1; }
+
+    /* Overlay halaman */
+    .page-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.3);
+      display: none;
+      z-index: 999;
+    }
+    .page-overlay.active { display: block; }
+
+    /* Main content */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      text-align: center;
+      margin-top:0px;
+      padding-top: 0px;
+    }
+
+    h1 {
+    font-family: "Brush Script MT", cursive;
+      font-size: 50px;
+      font-weight: bold;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    .btn-container {
+      margin: 15px auto;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 12px 28px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s ease-in-out;
+      color: white;
+    }
+    .btn:hover { transform: scale(1.05); }
+
+   #startBtn {
+  background-color: #333;
+  width: 95%;       /* tombol selebar webcam */
+  margin-top: 10px;  /* kasih jarak biar ga nempel */
+  border-radius: 8px;
+  border: 3px solid #333; /* ⬅️ tambahkan garis tepi */
+}
+
+    #retakeBtn { background-color: #444;
+    width: 46.5%;       /* tombol selebar webcam */
+    margin-top: 10px;  /* kasih jarak biar ga nempel */
+    border-radius: 8px;
+    border: 3px solid #333;
+    display: none; }
+
+    #editBtn { background-color: #a77b5a;
+    width: 46.5%;       /* tombol selebar webcam */
+    margin-top: 10px;  /* kasih jarak biar ga nempel */
+    border-radius: 8px;
+    border: 3px solid #333;
+    display: none; }
+
+    .camera-container {
+      position: relative;
+      width: 400px;
+      height: 300px;
+      margin: 0 auto;
+    }
+
+    #video {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;       /* bikin sudut bulat */
+      border: 3px solid #333;
+      object-fit: cover;
+    }
+
+    /* Overlay hanya untuk kotak webcam */
+    #cameraOverlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 101%; height: 101%;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      font-size: 32px;
+      font-weight: bold;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      border-radius: 12px;
+    }
+
+    #photos {
+      margin-top: 20px;
+      width: 400px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    #photos .placeholder, #photos img {
+      width: 100%;
+      height: 100px;
+      border: 2px dashed #ccc;
+      border-radius: 8px;
+      object-fit: cover;
+      background: white;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 14px;
+      padding: 15px;
+    }
+    footer span { color: red; }
+
+.card {
+  background: #fdf3e1; /* krem seperti di index */
+  padding: 20px;       /* lebih kecil */
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  max-width: 420px;    /* lebih ramping */
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  border: 3px solid #333; /* ⬅️ tambahkan garis tepi */
+}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">SnapIt!</div>
+    <div class="hamburger" onclick="toggleSidebar()">
+      <span></span><span></span><span></span>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <h2>Menu</h2>
+    <a href="index.html">Home</a>
+    <a href="login.html">Login / Register</a>
+    <a href="ulasan.html">Ulasan & Review Pengguna</a>
+    <a href="penggunaan.html">Cara Penggunaan Aplikasi</a>
+    <a href="aboutus.html">About Us</a>
+  </div>
+
+  <!-- Overlay halaman -->
+  <div class="page-overlay" id="pageOverlay" onclick="toggleSidebar()"></div>
+
+  <main>
+  <div class="card">
+    <h1>📸 Snapit!cam </h1>
+
+    <div class="btn-container">
+      <button id="startBtn" class="btn">Take A Photo</button>
+      <button id="retakeBtn" class="btn">Retake</button>
+      <button id="editBtn" class="btn">Edit Photos</button>
+    </div>
+
+    <div class="camera-container">
+      <video id="video" autoplay></video>
+      <div id="cameraOverlay">Ready?!</div>
+    </div>
+
+    <div id="photos">
+      <div class="placeholder"></div>
+      <div class="placeholder"></div>
+      <div class="placeholder"></div>
+    </div>
+  </div>
+</main>
+
+
+  <footer>
+    → Made with <span>❤️</span> by Kelompok 6
+  </footer>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("active");
+      document.getElementById("pageOverlay").classList.toggle("active");
+    }
+
+    const video = document.getElementById('video');
+    const cameraOverlay = document.getElementById('cameraOverlay');
+    const startBtn = document.getElementById('startBtn');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const editBtn = document.getElementById('editBtn');
+    const photos = document.getElementById('photos');
+
+    // Aktifkan kamera
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => { video.srcObject = stream; });
+
+    const messages = ["Ready?!", "Here's another one", "Last shot!"];
+    const finalMessages = ["You look great!", "You're a star!", "Awesome!", "Perfect!", "You're a model"];
+
+    function showOverlay(text, duration, callback) {
+      cameraOverlay.textContent = text;
+      cameraOverlay.style.display = "flex";
+      setTimeout(() => {
+        cameraOverlay.style.display = "none";
+        if (callback) callback();
+      }, duration);
+    }
+
+    function takePhotoProcess() {
+      startBtn.style.display = "none";
+      retakeBtn.style.display = "none";
+      editBtn.style.display = "none";
+
+      photos.innerHTML = `
+        <div class="placeholder"></div>
+        <div class="placeholder"></div>
+        <div class="placeholder"></div>
+      `;
+
+      let step = 0;
+      function nextPhoto() {
+        if (step < 3) {
+          showOverlay(messages[step], 1000, () => {
+            let count = 3;
+            cameraOverlay.style.display = "flex";
+            const countdown = setInterval(() => {
+              cameraOverlay.textContent = count;
+              count--;
+              if (count < 0) {
+                clearInterval(countdown);
+                cameraOverlay.style.display = "none";
+
+                // Ambil foto
+                const canvas = document.createElement('canvas');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                canvas.getContext('2d').drawImage(video, 0, 0);
+
+                const img = document.createElement('img');
+                img.src = canvas.toDataURL('image/png');
+
+                const slot = photos.children[step];
+                slot.replaceWith(img);
+
+                step++;
+                setTimeout(nextPhoto, 1000);
+              }
+            }, 1000);
+          });
+        } else {
+          cameraOverlay.style.display = "flex";
+          cameraOverlay.textContent = finalMessages[Math.floor(Math.random() * finalMessages.length)];
+          setTimeout(() => {
+            cameraOverlay.style.display = "none";
+            retakeBtn.style.display = "inline-block";
+            editBtn.style.display = "inline-block";
+          }, 2000);
+        }
+      }
+      nextPhoto();
+    }
+
+    startBtn.addEventListener('click', takePhotoProcess);
+    retakeBtn.addEventListener('click', takePhotoProcess);
+editBtn.addEventListener('click', () => {
+  const takenPhotos = photos.querySelectorAll("img"); // ambil semua foto
+  if (takenPhotos.length === 0) {
+    alert("Ambil foto dulu sebelum edit!");
+    return;
+  }
+
+  // Simpan semua foto ke array
+  const photoArray = [];
+  takenPhotos.forEach(img => {
+    photoArray.push(img.src);
+  });
+
+  // Kirim ke localStorage
+  localStorage.setItem("capturedImages", JSON.stringify(photoArray));
+
+  // Pindah ke edit.html
+  window.location.href = "edit.html";
+});
+
+  </script>
+</body>
+</html>

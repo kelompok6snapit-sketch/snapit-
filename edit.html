@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SnapIt! - Edit Photos</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: #f5e1c0;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .editor-container {
+      background: #fdf3e1;
+      border: 3px solid #333;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 20px;
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1 {
+      font-family: "Brush Script MT", cursive;
+      font-size: 32px;
+      margin-bottom: 20px;
+    }
+
+    .controls {
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    .controls label {
+      display: flex;
+      flex-direction: column;
+      font-size: 14px;
+      gap: 5px;
+    }
+
+    canvas {
+      border: 2px solid #333;
+      border-radius: 8px;
+      margin-top: 15px;
+      background: white;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: #333;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+    button:hover {
+      background: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="editor-container">
+    <h1>🎨 Edit Your Photo Strip</h1>
+
+    <div class="controls">
+      <label>
+        Background Color
+        <input type="color" id="bgColorPicker" value="#f5e1c0">
+      </label>
+      <label>
+        Strip Color
+        <input type="color" id="stripColorPicker" value="#ffffff">
+      </label>
+      <label>
+        Filter
+        <select id="filterSelect">
+          <option value="none">None</option>
+          <option value="grayscale(100%)">Grayscale</option>
+          <option value="sepia(100%)">Sepia</option>
+          <option value="contrast(150%)">High Contrast</option>
+          <option value="brightness(120%)">Bright</option>
+          <option value="blur(2px)">Blur</option>
+        </select>
+      </label>
+      <label>
+        <input type="checkbox" id="dateToggle">
+        Enable Date
+      </label>
+    </div>
+
+    <canvas id="photoStrip" width="300" height="700"></canvas>
+    <br>
+    <button id="downloadBtn">Download Strip</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("photoStrip");
+    const ctx = canvas.getContext("2d");
+
+    // ambil foto dari localStorage
+    const savedPhotos = JSON.parse(localStorage.getItem("capturedImages")) || [];
+
+    // default settings
+    let bgColor = "#f5e1c0";
+    let stripColor = "#ffffff";
+    let filter = "none";
+    let showDate = false;
+
+    function drawStrip() {
+      // warna background canvas
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // warna kertas strip
+      ctx.fillStyle = stripColor;
+      ctx.fillRect(10, 10, canvas.width - 20, canvas.height - 20);
+
+      const photoHeight = 200;
+      const gap = 20;
+
+      savedPhotos.forEach((src, i) => {
+        const img = new Image();
+        img.src = src;
+        img.onload = () => {
+          ctx.filter = filter;
+          ctx.drawImage(img, 25, i * (photoHeight + gap) + 25, 250, photoHeight);
+
+          // date text
+          if (showDate) {
+            ctx.filter = "none";
+            ctx.fillStyle = "black";
+            ctx.font = "14px Arial";
+            ctx.fillText(new Date().toLocaleDateString(), 30, i * (photoHeight + gap) + 45);
+          }
+        };
+      });
+    }
+
+    // listener
+    document.getElementById("bgColorPicker").addEventListener("input", e => {
+      bgColor = e.target.value;
+      drawStrip();
+    });
+
+    document.getElementById("stripColorPicker").addEventListener("input", e => {
+      stripColor = e.target.value;
+      drawStrip();
+    });
+
+    document.getElementById("filterSelect").addEventListener("change", e => {
+      filter = e.target.value;
+      drawStrip();
+    });
+
+    document.getElementById("dateToggle").addEventListener("change", e => {
+      showDate = e.target.checked;
+      drawStrip();
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = "photostrip.png";
+      link.href = canvas.toDataURL();
+      link.click();
+    });
+
+    // gambar awal
+    drawStrip();
+  </script>
+</body>
+</html>
